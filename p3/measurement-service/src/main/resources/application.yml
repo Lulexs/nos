@@ -1,0 +1,45 @@
+server:
+  port: ${SERVER_PORT:8081}
+spring:
+  application:
+    name: measurement-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/measurements}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jooq:
+    sql-dialect: POSTGRES
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASSWORD}
+    connection-timeout: 3s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        prefetch: 10
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 5
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 5s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,rabbit

@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: load-generator
+  namespace: stadium
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 600
+  containers:
+    - name: load-generator
+      image: busybox:1.37
+      resources:
+        requests:
+          cpu: 100m
+          memory: 16Mi
+        limits:
+          cpu: "1"
+          memory: 64Mi
+      command:
+        - sh
+        - -c
+        - |
+          for worker in 1 2 3 4 5 6 7 8; do
+            while true; do
+              wget -q -T 5 -O /dev/null \
+                'http://measurement-service:8081/api/measurements?limit=200' || sleep 1
+            done &
+          done
+          wait
