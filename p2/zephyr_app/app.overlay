@@ -1,0 +1,19 @@
+&i2c0 {
+    temperature_sensor: temperature@4c {
+        compatible = "adi,adltc2990";
+        reg = <0x4c>;
+    };
+};
+
+/ {
+    aliases {
+        fault-led = &fault_led;
+    };
+
+    leds {
+        fault_led: fault-led {
+            gpios = <&gpio0 1 GPIO_ACTIVE_HIGH>;
+            label = "Sensor fault LED";
+        };
+    };
+};
